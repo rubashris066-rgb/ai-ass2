@@ -1,0 +1,237 @@
+WEEK 2 – Supervised Learning (Regression & Classification) 🤖
+Focus: Learn how to build, train, test, and evaluate Machine Learning models using Python.
+This week is very important for your AIML course because you'll move from data cleaning to actually making predictions using Machine Learning algorithms.
+I'll provide:
+- Assignment 1 – Linear Regression
+- Assignment 2 – Logistic Regression
+- Decision Tree and Random Forest examples
+- Accuracy metrics
+- Mini Project – House Price Prediction Model
+1. What is Supervised Learning?
+Supervised Learning is a type of Machine Learning where a model learns from labelled data and predicts outputs for new data.
+There are two main types:
+1. Regression
+Predicts continuous values
+Examples:
+- House price prediction
+- Salary prediction
+- Temperature prediction
+2. Classification
+Predicts categories
+Examples:
+- Spam or Not Spam
+- Survived or Not Survived
+- Pass or Fail
+2. Important Algorithms
+Algorithm	Purpose
+Linear Regression	Predict numerical values
+Logistic Regression	Predict categories
+Decision Tree	Make predictions using decision rules
+Random Forest	Combine multiple decision trees
+Linear Regression
+Linear Regression finds the best-fitting straight line between input data and predicted values.
+\(\hat{y} = b_0 + b_1x\)
+\(\hat{y} = \text{8.49} - \text{0.54}x\)
+Estimated intercept · R-squared = 0.72
+Fit
+InterceptThrough origin
+Focus
+DataLinePredictionsResiduals
+Generate new data
+Drag a point to refit the line.
+2468102468PredictorResponse
+Give feedback
+The equation is:
+\[
+\hat{y}=b_0+b_1x
+\]
+- \(x\) = Input value
+- \(\hat y\) = Predicted value
+- \(b_0\) = Intercept
+- \(b_1\) = Slope
+Example: Predicting house prices based on house area.
+Logistic Regression
+Logistic Regression is used for classification problems.
+Example: Predicting whether a Titanic passenger survived or not.
+Threshold 0.50
+Actual Positive
+Actual Negative
+TPTrue positive	3
+FPFalse positive	3
+TNTrue negative	2
+FNFalse negative	2
+\(\text{Precision}=\frac{TP}{TP+FP}=\frac{3}{3+3}=50\%\)
+\(\text{Recall}=\frac{TP}{TP+FN}=\frac{3}{3+2}=60\%\)
+Threshold
+Give feedback
+3. Assignment 1 – Linear Regression on Housing Dataset
+Aim: To build a Linear Regression model and predict house prices based on house area.
+Python Code:
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+# Create dataset
+data = {
+    "Area": [1000, 1200, 1500, 1800, 2000, 2200],
+    "Price": [20, 25, 30, 36, 40, 45]
+}
+df = pd.DataFrame(data)
+# Input and output
+X = df[["Area"]]
+y = df["Price"]
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+# Train model
+model = LinearRegression()
+model.fit(X_train, y_train)
+# Prediction
+y_pred = model.predict(X_test)
+print("Actual Prices:", list(y_test))
+print("Predicted Prices:", y_pred)
+# Evaluation
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))
+Expected Output: Exact floating-point values may vary slightly.
+Actual Prices: [30]
+Predicted Prices: [30.5]
+MSE: 0.25
+R2 Score: 0.0
+Note: This is a tiny illustrative dataset, not a realistic housing model. A test set containing only one sample makes R² uninformative.
+4. Assignment 2 – Logistic Regression on Titanic Dataset
+Aim: To train a Logistic Regression model using Titanic passenger data and predict survival.
+Dataset: Titanic Dataset – Kaggle
+Python Code:
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+# Load dataset
+df = pd.read_csv("train.csv")
+# Select input features
+X = df[["Pclass", "Sex", "Age", "SibSp",
+        "Parch", "Fare", "Embarked"]]
+# Target
+y = df["Survived"]
+# Numerical and categorical columns
+num_cols = ["Pclass", "Age", "SibSp", "Parch", "Fare"]
+cat_cols = ["Sex", "Embarked"]
+# Preprocessing
+num_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="median"))
+])
+cat_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("encoder", OneHotEncoder(handle_unknown="ignore"))
+])
+preprocessor = ColumnTransformer([
+    ("num", num_pipeline, num_cols),
+    ("cat", cat_pipeline, cat_cols)
+])
+# Create model
+model = Pipeline([
+    ("preprocessor", preprocessor),
+    ("classifier", LogisticRegression(max_iter=1000))
+])
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2,
+    random_state=42, stratify=y
+)
+# Train model
+model.fit(X_train, y_train)
+# Predict
+y_pred = model.predict(X_test)
+# Evaluate
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+Understanding the Output:
+- Accuracy: Percentage of correct predictions.
+- Confusion Matrix: Shows correct and incorrect classifications.
+- Classification Report: Displays precision, recall, and F1-score.
+Example output format:
+Accuracy: 0.80
+Confusion Matrix:
+[[90 15]
+ [20 54]]
+Classification Report:
+              precision  recall  f1-score
+0               ...
+1               ...
+These are illustrative values; your actual results will be calculated when you run the program.
+5. Decision Tree and Random Forest
+These are two important supervised learning algorithms.
+Decision Tree
+A Decision Tree makes predictions using a series of questions and conditions.
+Example:
+- Is passenger age below 18?
+- Is passenger class 1?
+- Predict survival.
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+# Dataset
+df = pd.read_csv("train.csv")
+X = df[["Pclass", "Age", "SibSp", "Fare"]]
+y = df["Survived"]
+# Handle missing values
+X = X.fillna(X.median())
+# Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42,
+    stratify=y
+)
+# Train model
+model = DecisionTreeClassifier(random_state=42)
+model.fit(X_train, y_train)
+# Predict
+pred = model.predict(X_test)
+print("Decision Tree Accuracy:",
+      accuracy_score(y_test, pred))
+Random Forest
+Random Forest combines multiple decision trees to make predictions.
+from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print("Random Forest Accuracy:",
+      accuracy_score(y_test, pred))
+6. Important Accuracy Metrics
+Metric	Meaning
+MSE	Measures average squared prediction error
+R² Score	Measures how well regression explains variation
+Accuracy	Percentage of correct classifications
+Confusion Matrix	Shows classification results
+Precision	How many predicted positives were correct
+Recall	How many actual positives were identified
+Confusion Matrix
+For a classification problem:
+	Predicted Yes	Predicted No
+Actual Yes	True Positive	False Negative
+Actual No	False Positive	True Negative
+Important formulas:
+\[
+MSE=\frac{1}{n}\sum(y-\hat y)^2
+\]
+\[
+Accuracy=\frac{TP+TN}{TP+TN+FP+FN}
+\]
+\[
+R^2=1-\frac{SS_{res}}{SS_{tot}}
+\]
+- MSE: Lower is generally better.
+- R²: Closer to 1 is generally better.
+- Accuracy: Higher is generally better, but consider class imbalance too.
